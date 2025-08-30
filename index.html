@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon3esh - منعش | Official Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light Slate */
+            color: #334155; /* Dark Slate */
+        }
+        .nav-link:hover {
+            color: #3b82f6; /* Blue 500 */
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            @apply bg-blue-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-600 transition duration-300 shadow-lg;
+        }
+        /* Custom card styling for a more prominent hover effect */
+        .card {
+            @apply bg-white p-6 rounded-2xl shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 flex flex-col items-center text-center;
+        }
+        .section-title {
+            /* Applied to h2 tags for main sections */
+            /* Explicitly setting CSS properties to ensure override if Tailwind @apply fails due to specificity issues */
+            font-size: 2rem; /* text-8xl */
+            font-weight: 800; /* font-extrabold */
+            color: #1d4ed8; /* text-blue-700 */
+            text-align: center; /* text-center */
+            margin-bottom: 1rem; /* mb-4 */
+            filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.07)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.06)); /* drop-shadow-lg */
+        }
+        .section-separator {
+            /* Creative separator line under h2 titles */
+            @apply w-24 h-1.5 bg-blue-500 rounded-full mx-auto mb-12 shadow-md;
+        }
+        /* Styling for video titles (h4 within cards) */
+        .card h4 {
+            @apply text-3xl font-semibold mb-2 text-blue-800; /* Made bigger and blue */
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001; /* Ensure it's above the iframe */
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: #3b82f6; /* Blue 500 */
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            max-width: 100%;
+            background: #000;
+            border-radius: 0.75rem;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        /* Custom styles for hero section background image and overlay */
+        #home {
+            background-image: url('mon3esh back.jpg'); /* Placeholder image */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+           
+            position: relative;
+            /* Flex properties for centering content */
+            display: flex;
+            align-items: center; /* Vertically center children */
+            justify-content: center; /* Horizontally center children */
+            /* Use min-h-screen to make it span the full viewport height */
+            min-height: 100vh;
+            padding-top: 0; /* Remove default padding to let flex handle space */
+            padding-bottom: 0; /* Remove default padding to let flex handle space */
+            border-radius: 0 0 2rem 2rem; /* Inherit rounded bottom from main section */
+        }
+        #home::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%; /* Blue 500 with 70% opacity */
+            z-index: 1; /* Ensure overlay is above background image but below content */
+            border-radius: inherit; /* Inherit border-radius from parent */
+        }
+        #home > div.container { /* Target the container directly inside #home */
+            z-index: 2;
+            position: relative;
+            height: 100%; /* Make the container fill the flex space of #home */
+            display: flex; /* Make container a flex child for internal centering */
+            align-items: center; /* Vertically center content inside container */
+            justify-content: center; /* Horizontally center content inside container */
+            /* Removed internal padding here to let the flex take full control */
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        /* Adjust main padding to account for fixed header, ensuring content isn't hidden behind it */
+        main {
+            padding-top: 6rem; /* Adjust this to match your header's actual height if different from 6rem */
+        }
+
+        /* Header transition styles */
+        .header-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        .header-small {
+            padding-top: 0.5rem; /* py-2 */
+            padding-bottom: 0.5rem; /* py-2 */
+        }
+        .header-small .logo-text {
+            font-size: 1.875rem; /* text-3xl */
+        }
+        .header-small .logo-image {
+            display: block;
+            width: 40px; /* Adjust size as needed */
+            height: 40px;
+        }
+        .header-small .logo-text-full {
+            display: none;
+        }
+        .logo-image {
+            display: none; /* Hidden by default */
+        }
+        .link-color {
+            color: lightcyan;
+        }
+        .link-color:hover {
+         color: #3b82f6;
+        }
+        .mon3esh {
+            color: #1d4ed8;
+        }
+    </style>
+</head>
+<body class="antialiased scroll-smooth">
+
+    <!-- Header -->
+    <header id="main-header" class="bg-white shadow-sm py-4 fixed top-0 left-0 w-full z-50 rounded-b-xl header-transition">
+        <nav class="container mx-auto flex justify-between items-center px-4 md:px-6">
+            <a href="#" class="font-bold text-gray-900 rounded-md flex items-center">
+                <span class="logo-text-full text-3xl header-transition">Mon3esh <span class="text-blue-500">منعش</span></span>
+                <img src="mon3esh.jpg" alt="Mon3esh Logo" class="logo-image rounded-full header-transition">
+            </a>
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="nav-link text-lg font-medium text-gray-700 transition duration-300">Home</a>
+                <a href="#about" class="nav-link text-lg font-medium text-gray-700 transition duration-300">About</a>
+                <a href="#videos" class="nav-link text-lg font-medium text-gray-700 transition duration-300">Videos</a>
+                <a href="#social-media" class="nav-link text-lg font-medium text-gray-700 transition duration-300">Social Media</a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-700 text-2xl focus:outline-none">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white px-4 pt-2 pb-4 space-y-2 rounded-b-xl shadow-md">
+            <a href="#home" class="block text-lg font-medium text-gray-700 hover:text-blue-500 transition duration-300 py-2 rounded-lg">Home</a>
+            <a href="#about" class="block text-lg font-medium text-gray-700 hover:text-blue-500 transition duration-300 py-2 rounded-lg">About</a>
+            <a href="#videos" class="block text-lg font-medium text-gray-700 hover:text-blue-500 transition duration-300 py-2 rounded-lg">Videos</a>
+            <a href="#social-media" class="block text-lg font-medium text-gray-700 hover:text-blue-500 transition duration-300 py-2 rounded-lg">Social Media</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="text-white rounded-b-3xl shadow-xl overflow-hidden">
+            <div class="container mx-auto px-4 md:px-6">
+                <div class="text-center max-w-3xl w-full mx-auto">
+                    <h1 class="text-4xl md:text-6xl font-extrabold mb-4 animate-fade-in drop-shadow-lg">
+                        Hello, I'm <span class="mon3esh text-blue-500">Mon3esh</span>
+                    </h1>
+                    <p class="text-lg md:text-xl mb-8 animate-fade-in-delay-1 drop-shadow-md">
+                        Your guide to the most delicious food experiences and vibrant content!
+                        From street food adventures to gourmet delights, I explore it all.
+                    </p>
+                    <a href="#videos" class="link-color btn-primary animate-fade-in-delay-2 inline-block">
+                        Watch My Latest Videos <i class="fas fa-play-circle ml-2"></i>
+                    </a>
+                </div>
+            </div>
+            <!-- Background Blob/Shape -->
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-white opacity-10 rounded-full transform translate-x-1/4 translate-y-1/4 z-0"></div>
+            <div class="absolute top-0 right-0 w-96 h-96 bg-white opacity-10 rounded-full transform -translate-x-1/4 -translate-y-1/4 z-0"></div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16 md:py-24 bg-gradient-to-br from-blue-50 via-gray-50 to-white rounded-t-3xl shadow-inner">
+            <div class="container mx-auto px-4 md:px-6">
+                <h2 class="section-title">About Me</h2>
+                <div class="section-separator"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                    <div class="text-lg leading-relaxed space-y-6 p-6 bg-white rounded-3xl shadow-lg border border-blue-100 transform hover:scale-[1.01] transition duration-300">
+                        <p>
+                            Salam! I'm Mon3esh, a passionate content creator from Egypt. By day, I'm a <span class="font-semibold text-blue-600">dentist</span>, dedicated to oral health. But outside the clinic, my true calling is to explore the world through its diverse and delectable cuisine.
+                        </p>
+                        <p>
+                            My journey began with a simple love for food and a desire to share authentic culinary experiences with a wider audience. Over the years, I've grown a fantastic community on YouTube and TikTok, where we embark on gastronomic adventures together.
+                        </p>
+                        <p>
+                            From discovering hidden street food gems in bustling Egyptian markets to reviewing the finest restaurants and experimenting with unique recipes, my goal is to bring you along on every flavorful step. I also believe in supporting local businesses and showcasing the incredible talent within our culinary scene.
+                        </p>
+                        <p>
+                            Join me as we taste, discover, and celebrate the joy of food!
+                        </p>
+                    </div>
+                    <div class="p-8 bg-blue-50 rounded-3xl shadow-2xl flex items-center justify-center border-4 border-blue-200 transform hover:scale-105 transition duration-300">
+                        <img src="mon3esh 2.jpg" alt="Mon3esh Dining" class="rounded-2xl max-w-full h-auto object-cover border-2 border-white">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+       <section id="skills" class="py-20">
+    <div class="container mx-auto px-4 md:px-6 text-center">
+        <h2 class="section-title text-5xl md:text-6xl font-extrabold text-blue-700 drop-shadow-lg mb-4">
+            Mon3esh's Creative Skills
+        </h2>
+        <div class="section-separator w-24 h-1.5 bg-blue-500 rounded-full mx-auto mb-12 shadow-md"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <div class="card p-8 bg-white rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                <i class="fas fa-video text-5xl text-blue-500 mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Video Production</h3>
+                <p class="text-gray-600 mb-4">
+                    Conceptualizing, shooting, and editing engaging video content for a wide audience.
+                </p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-blue-500 h-2.5 rounded-full" style="width: 95%;"></div>
+                </div>
+                <span class="text-sm text-gray-500 mt-2 block">Advanced</span>
+            </div>
+            <div class="card p-8 bg-white rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                <i class="fas fa-camera-retro text-5xl text-blue-500 mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Photography</h3>
+                <p class="text-gray-600 mb-4">
+                    Capturing high-quality images for channel branding, thumbnails, and social media.
+                </p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-blue-500 h-2.5 rounded-full" style="width: 85%;"></div>
+                </div>
+                <span class="text-sm text-gray-500 mt-2 block">Advanced</span>
+            </div>
+            <div class="card p-8 bg-white rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                <i class="fas fa-palette text-5xl text-blue-500 mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Graphic Design</h3>
+                <p class="text-gray-600 mb-4">
+                    Developing modern and impactful visual identities for brands and campaigns.
+                </p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="bg-blue-500 h-2.5 rounded-full" style="width: 90%;"></div>
+                </div>
+                <span class="text-sm text-gray-500 mt-2 block">Advanced</span>
+            </div>
+        </div>
+        </div>
+</section>
+
+        <!-- Videos Section -->
+        <section id="videos" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4 md:px-6">
+                <h6 class="section-title">My Latest & Most Popular Videos</h6>
+                <div class="section-separator"></div>
+                <p class="text-center text-gray-600 text-xl mb-12">
+                    Click on any video to watch the full experience!
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Video 1 -->
+                    <div class="card cursor-pointer" data-video-id="VIDEO_ID_1">
+                        <img src="salad video.jpg" alt="Video Thumbnail" class="w-full h-auto rounded-xl mb-4 shadow-md">
+                        <h4>pink salad</h4>
+                        <p class="text-gray-600">السلطة البينك 🥗 و أغلى بطاطس في مصر 🍟💰 | تجارب منعش</p>
+                        <button class="mt-4 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300">
+                            Watch Video <i class="fas fa-external-link-alt ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Video 2 -->
+                    <div class="card cursor-pointer" data-video-id="VIDEO_ID_2">
+                        <img src="mon3esh vid 2.jpg" alt="Video Thumbnail" class="w-full h-auto rounded-xl mb-4 shadow-md">
+                        <h4>followers will decide my meals</h4>
+                        <p class="text-gray-600">📞 المتابعين بيتحكموا في أكلي يوم كامل! 🍔🍕</p>
+                        <button class="mt-4 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300">
+                            Watch Video <i class="fas fa-external-link-alt ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Video 3 -->
+                    <div class="card cursor-pointer" data-video-id="VIDEO_ID_3">
+                        <img src="mon3esh vid 3.jpg" alt="Video Thumbnail" class="w-full h-auto rounded-xl mb-4 shadow-md">
+                        <h4>eating bsed on google reviews for a whole dy!</h4>
+                        <p class="text-gray-600">أكلنا بتقييمات ⭐ جوجل بس! يوم كامل 🍔🍕</p>
+                        <button class="mt-4 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300">
+                            Watch Video <i class="fas fa-external-link-alt ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Video 4 -->
+                    <div class="card cursor-pointer" data-video-id="VIDEO_ID_4">
+                        <img src="mon3esh vid 4.jpg" alt="Video Thumbnail" class="w-full h-auto rounded-xl mb-4 shadow-md">
+                        <h4>tried most unordered meals fom restruants</h4>
+                        <p class="text-gray-600">جربت أكلات محدش بيطلبها من المطاعم السورية 🤔 كفتة أزمرلي 🥩 فول باللبن 🥛</p>
+                        <button class="mt-4 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300">
+                            Watch Video <i class="fas fa-external-link-alt ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Video 5 -->
+                    <div class="card cursor-pointer" data-video-id="VIDEO_ID_5">
+                        <img src="mon3esh vid 5.jpg" alt="Video Thumbnail" class="w-full h-auto rounded-xl mb-4 shadow-md">
+                        <h4>trieng richest restraunts in Egypt!</h4>
+                        <p class="text-gray-600">اغلى مطعم مصري يستاهل؟ 🥘💵 المنيو من شجرة الدر 🥩</p>
+                        <button class="mt-4 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300">
+                            Watch Video <i class="fas fa-external-link-alt ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Video 6 -->
+                    <div class="card cursor-pointer" data-video-id="VIDEO_ID_6">
+                        <img src="mon3esh vid 6.jpg" alt="Video Thumbnail" class="w-full h-auto rounded-xl mb-4 shadow-md">
+                        <h4>most popular grills arrived Alexandria</h4>
+                        <p class="text-gray-600">اشهر مشويات دمنهور وصلت اسكندرية 🍢🔥 هل يقدر ينافس؟ 🏆 المنيو من منيسي</p>
+                        <button class="mt-4 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300">
+                            Watch Video <i class="fas fa-external-link-alt ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-12">
+                    <a href="https://www.youtube.com/@mon3esh/videos" target="_blank" class="btn-primary inline-block">
+                        View All Videos on YouTube <i class="fab fa-youtube ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Media Section -->
+        <section id="social-media" class="py-16 md:py-24 bg-gray-50 rounded-t-3xl shadow-inner">
+            <div class="container mx-auto px-4 md:px-6 text-center">
+                <h2 class="section-title">Connect with Mon3esh Everywhere!</h2>
+                <div class="section-separator"></div>
+                <p class="text-lg md:text-xl text-gray-700 mb-12 max-w-2xl mx-auto">
+                    Don't miss out on any delicious content! Follow me across all my platforms to stay updated with the latest food adventures, reviews, and behind-the-scenes fun.
+                </p>
+                <div class="flex flex-wrap justify-center gap-8 md:gap-12 text-6xl">
+                    <a href="https://www.youtube.com/@mon3esh" target="_blank" class="social-icon text-red-600 hover:text-red-700 transition duration-300 transform hover:scale-110 p-4 bg-white rounded-full shadow-lg">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@mon3esh.zone" target="_blank" class="social-icon text-black hover:text-gray-800 transition duration-300 transform hover:scale-110 p-4 bg-white rounded-full shadow-lg">
+                        <i class="fab fa-tiktok"></i>
+                    </a>
+                    <a href="https://www.instagram.com/mon3esh.zone" target="_blank" class="social-icon text-pink-600 hover:text-pink-700 transition duration-300 transform hover:scale-110 p-4 bg-white rounded-full shadow-lg">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <!-- Placeholder for Facebook (if he has one) -->
+                    <a href="https://www.facebook.com/mon3esh.zone" target="_blank" class="social-icon text-blue-700 hover:text-blue-800 transition duration-300 transform hover:scale-110 p-4 bg-white rounded-full shadow-lg">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <!-- Add more social media links as needed -->
+                </div>
+
+                <div class="mt-16">
+                    <h2 class="section-title">Business Inquiries</h2>
+                    <div class="section-separator"></div>
+                    <p class="text-lg text-gray-700">For collaborations and business inquiries, please reach out via email:</p>
+                    <a href="mailto:contact@mon3esh.com" class="text-blue-500 text-lg font-semibold hover:underline">contact@mon3esh.com</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12 rounded-t-xl shadow-inner">
+        <div class="container mx-auto px-4 md:px-6 text-center">
+            <p>&copy; 2025 Mon3esh - منعش. All rights reserved.</p>
+            <p class="text-sm mt-2">Designed with passion and flavor by <span style="color: rgb(0, 110, 255);">My</span>Web</p>
+            
+        </div>
+    </footer>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div class="video-container">
+                <iframe id="youtube-player" width="100%" height="auto" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                // Close mobile menu after clicking a link
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Video Modal functionality
+        const videoModal = document.getElementById('videoModal');
+        const closeButton = document.querySelector('.close-button');
+        const youtubePlayer = document.getElementById('youtube-player');
+
+        // Map dummy video IDs to actual YouTube embed URLs
+        const youtubeVideos = {
+            'VIDEO_ID_1': 'https://www.youtube.com/embed/_q4y-5YutEI?si=Pv9sVEJnYzJVdx-N', // Replace with actual video ID
+            'VIDEO_ID_2': 'https://www.youtube.com/embed/Wk5_QBzOk5I?si=8mWqRbumlJyaBgSAf', // Replace with actual video ID
+            'VIDEO_ID_3': 'https://www.youtube.com/embed/_9105OnVZt4?si=vGoakyn6HpiLv3qF', // Replace with actual video ID
+            'VIDEO_ID_4': 'https://www.youtube.com/embed/INZxFPIdX9M?si=0zkkFk8Bg9nLo7oh', // Replace with actual video ID
+            'VIDEO_ID_5': 'https://www.youtube.com/embed/TFOGnj2depY?si=Nc8Zge5HCpaxFSnw', // Replace with actual video ID
+            'VIDEO_ID_6': 'https://www.youtube.com/embed/J3Q1XA0B5ts?si=PAV5OayVJw0OWhOV'  // Replace with actual video ID
+        };
+
+        document.querySelectorAll('.card[data-video-id]').forEach(card => {
+            card.addEventListener('click', function() {
+                const videoId = this.dataset.videoId;
+                if (youtubeVideos[videoId]) {
+                    youtubePlayer.src = youtubeVideos[videoId];
+                    videoModal.style.display = 'flex'; // Use flex to center
+                } else {
+                    console.error('Video ID not found for:', videoId);
+                    // Fallback: copy the video ID to clipboard or show a message
+                    try {
+                        document.execCommand('copy', false, videoId);
+                        // Using a simple message box instead of alert
+                        const msgBox = document.createElement('div');
+                        msgBox.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #333; color: white; padding: 15px 30px; border-radius: 8px; z-index: 2000; font-family: "Inter", sans-serif;';
+                        msgBox.textContent = 'Video ID copied to clipboard!';
+                        document.body.appendChild(msgBox);
+                        setTimeout(() => msgBox.remove(), 2000);
+                    } catch (err) {
+                        console.error('Failed to copy text: ', err);
+                        // Fallback if copy fails
+                        const msgBox = document.createElement('div');
+                        msgBox.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #f00; color: white; padding: 15px 30px; border-radius: 8px; z-index: 2000; font-family: "Inter", sans-serif;';
+                        msgBox.textContent = 'Could not play video and failed to copy ID.';
+                        document.body.appendChild(msgBox);
+                        setTimeout(() => msgBox.remove(), 3000);
+                    }
+                }
+            });
+        });
+
+        closeButton.addEventListener('click', () => {
+            videoModal.style.display = 'none';
+            youtubePlayer.src = ''; // Stop video playback
+        });
+
+        // Close modal if clicked outside of the content
+        window.addEventListener('click', (event) => {
+            if (event.target == videoModal) {
+                videoModal.style.display = 'none';
+                youtubePlayer.src = ''; // Stop video playback
+            }
+        });
+
+        // Dynamic header shrink and logo swap on scroll
+        const mainHeader = document.getElementById('main-header');
+        const scrollThreshold = 100; // Adjust this value as needed
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > scrollThreshold) {
+                mainHeader.classList.add('header-small');
+            } else {
+                mainHeader.classList.remove('header-small');
+            }
+        });
+    </script>
+</body>
+</html>
